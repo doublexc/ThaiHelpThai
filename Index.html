@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมคำนวณ ไทยช่วยไทย+</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        input[type="number"]:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+        }
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+        .result-line.highlight-self {
+            color: #e67e22;
+            font-weight: bold;
+        }
+        .result-line.highlight-gov {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .note {
+            font-size: 12px;
+            color: #7f8c8d;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>คำนวณ ไทยช่วยไทย+</h2>
+    
+    <div class="form-group">
+        <label for="totalAmount">ยอดเงินที่จะใช้ (บาท)</label>
+        <input type="number" id="totalAmount" placeholder="กรอกจำนวนเงิน เช่น 500" min="0" step="any">
+    </div>
+    
+    <button onclick="calculateThaiHelp()">คำนวณเงิน</button>
+    
+    <div class="result-box" id="resultSection" style="display: none;">
+        <div class="result-line highlight-self">
+            <span>ยอดเงินที่ต้องออกเอง:</span>
+            <span><span id="selfPay">0.00</span> บาท</span>
+        </div>
+        <div class="result-line highlight-gov">
+            <span>ยอดเงินที่รัฐช่วยออก:</span>
+            <span><span id="govPay">0.00</span> บาท</span>
+        </div>
+        <div id="capNotice" class="note" style="display: none; color: #e74c3c;">
+            *รัฐช่วยออกครบสิทธิ์สูงสุด 200 บาทแล้ว ส่วนเกินถูกนำไปรวมในส่วนที่ต้องออกเอง
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateThaiHelp() {
+        // ดึงค่ายอดเงินที่กรอก
+        const totalInput = document.getElementById('totalAmount').value;
+        const total = parseFloat(totalInput);
+        
+        // ตรวจสอบความถูกต้องของข้อมูล
+        if (isNaN(total) || total <= 0) {
+            alert('กรุณากรอกยอดเงินให้ถูกต้องและมากกว่า 0 ครับ');
+            return;
+        }
+        
+        // จุดที่แก้ไข: เปลี่ยนสัดส่วนเป็น รัฐ 60% / ตัวเอง 40%
+        let govPay = total * 0.60;
+        let selfPay = total * 0.40;
+        
+        const capNotice = document.getElementById('capNotice');
+        
+        // เงื่อนไขถ้ารัฐช่วยเกิน 200 บาท
+        if (govPay > 200) {
+            const excess = govPay - 200; // ส่วนต่างที่เกินจาก 200
+            govPay = 200;               // ล็อคให้รัฐออกแค่ 200
+            selfPay = selfPay + excess;  // เอาส่วนเกินไปบวกให้ฝั่งออกเอง
+            capNotice.style.display = 'block'; // แสดงหมายเหตุเตือน
+        } else {
+            capNotice.style.display = 'none';  // ซ่อนหมายเหตุถ้าไม่เกิน
+        }
+        
+        // แสดงผลลัพธ์เป็นทศนิยม 2 ตำแหน่ง
+        document.getElementById('selfPay').innerText = selfPay.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('govPay').innerText = govPay.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        
+        // แสดงกล่องผลลัพธ์
+        document.getElementById('resultSection').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
+
